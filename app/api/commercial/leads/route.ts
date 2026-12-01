@@ -1,3 +1,5 @@
+import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
 import { NextResponse } from "next/server";
 
 const maxBodyBytes = 4096;
@@ -27,7 +29,7 @@ async function readBody(req: Request) {
 export async function POST(req: Request) {
   const endpoint = process.env.SUNBEAT_COMMERCIAL_LEADS_URL;
   const token = process.env.SUNBEAT_COMMERCIAL_LEADS_PROXY_TOKEN;
-  if (!endpoint || !token) return NextResponse.json({ ok: false }, { status: 503 });
+  if (process.env.SUNBEAT_COMMERCIAL_LEADS_ENABLED !== "1" || !endpoint || !token) return NextResponse.json({ ok: false }, { status: 503 });
   const origin = req.headers.get("origin");
   const requestUrl = new URL(req.url);
   const host = req.headers.get("host") ?? "";
@@ -44,10 +46,20 @@ export async function POST(req: Request) {
     const body = await readBody(req);
     if (body === null) return NextResponse.json({ ok: false }, { status: 413 });
     if (!body) return NextResponse.json({ ok: false }, { status: 400 });
+    const forwarded = process.env.VERCEL === "1"
+      ? req.headers.get("x-vercel-forwarded-for")?.trim()
+      : undefined;
+    const clientKey = forwarded && isIP(forwarded)
+      ? createHmac("sha256", token).update(`commercial-client:${forwarded}`).digest("hex")
+      : undefined;
     const response = await fetch(new URL("/public/commercial/leads", endpoint), {
       method: "POST",
       redirect: "error",
-      headers: { "Content-Type": "application/json", "X-Commercial-Proxy-Token": token },
+      headers: {
+        "Content-Type": "application/json",
+        "X-Commercial-Proxy-Token": token,
+        ...(clientKey ? { "X-Commercial-Client-Key": clientKey } : {}),
+      },
       body,
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
