@@ -15,7 +15,10 @@ const PUBLIC_ROUTES = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PUBLIC_ROUTES.map((path) => ({
+  const routes = process.env.SUNBEAT_RHYTHM_FLOW_ENABLED === "1"
+    ? [...PUBLIC_ROUTES, "/consulting?lang=en", "/consulting?lang=pt"]
+    : PUBLIC_ROUTES;
+  return routes.map((path) => ({
     url: `${BASE}${path}`,
     lastModified: new Date(),
   }));
