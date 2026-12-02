@@ -30,6 +30,7 @@ jobs:
       - run: npx eslint components/rhythm-flow 'app/(marketing)/consulting' 'app/(marketing)/rhythm-and-flow' app/page.tsx app/sitemap.ts app/api/commercial/leads
       - run: npm run build -- --webpack
       - run: bash scripts/test-commercial-disabled.sh
+      - run: bash scripts/test-commercial-isolated.sh
 
   dependencies:
     name: Dependency audit

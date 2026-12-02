@@ -50,7 +50,8 @@ import {
   type WorkspaceBaseDomain,
 } from "@/lib/tenant";
 
-export type Market = "global" | "brazil";
+import type { Market } from "@/lib/market";
+export { resolveMarket, type Market } from "@/lib/market";
 
 /**
  * Stable logical plan keys. Never use display names as plan keys.
@@ -276,16 +277,6 @@ export const billingCatalog: Record<Market, MarketConfig> = {
 };
 
 // ─── Utility functions ────────────────────────────────────────────────────────
-
-/**
- * Resolves the market from a hostname string.
- * Defaults to "global" if no match.
- */
-export function resolveMarket(host: string): Market {
-  const h = host.split(":")[0].toLowerCase();
-  if (h === "sunbeat.com.br" || h.endsWith(".sunbeat.com.br")) return "brazil";
-  return "global";
-}
 
 /**
  * Given a Stripe price ID (from a webhook event), returns the logical plan

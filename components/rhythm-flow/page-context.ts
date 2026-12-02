@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { resolveMarket } from "@/lib/billing/catalog";
+import { resolveMarket } from "@/lib/market";
 import type { Language } from "./copy";
 
 export type Query = Record<string, string | string[] | undefined>;
