@@ -8,5 +8,10 @@
       "path": "/api/cron/storage-retention",
       "schedule": "17 5 * * *"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "codex/rhythm-flow-commercial-readiness": false
+    }
+  }
 }

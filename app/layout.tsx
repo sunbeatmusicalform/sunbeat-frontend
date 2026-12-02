@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { resolveMarket } from "@/lib/billing/catalog";
+import { resolveMarket } from "@/lib/market";
 import "./globals.css";
 
 export const metadata: Metadata = {
